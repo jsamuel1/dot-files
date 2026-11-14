@@ -77,6 +77,8 @@ After navigating to the package directory:
 
 This will compile, run static analysis tools, and unit tests. It doesn't matter what language the package is written in, you should always build the package to verify any changes you've made. Fix any problems causing build failures. Address the root cause instead of the symptoms.
 
+Rust (CargoBrazil): before building, run `brazil-build sync`, then `cargo brazil agents` once to see how this package builds, tests and lints, and follow it.
+
 Generated build artifacts are saved into the build/ folder (symlink) of the package. Anything in build/private is just used during the build and is not published to the official package build artifacts.
 
 ## Building Multiple Packages
@@ -135,3 +137,7 @@ transitive dependency, the major version must be spelled out using `@`:
 ```
 brazil-path '[PackageName@MV]pkg.src'
 ```
+
+# Amazon Builder Security
+
+- **Exposure rule.** Before any work that could make code, a service, or content reachable by other machines or people — a listening socket, a published port, a deploy, anything uploaded where others can fetch it, an ingress/ACL change, or weakening a service's own auth — or any edit, however routine, to code that already serves a network (routes, handlers, a server entrypoint) — read the `builder-security` skill and follow it as policy, not reference. If you knowingly bypass it, say so out loud and stop for operator confirmation.

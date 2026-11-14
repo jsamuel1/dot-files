@@ -59,6 +59,9 @@ fi
 # Cloud desktops and fresh images default to UTC. Override with TIMEZONE=... to skip/change.
 set_timezone "${TIMEZONE:-Australia/Melbourne}"
 
+# /tmp age-out rules and tmpfs inode limit (no-op on macOS / without systemd)
+source ./tmp-setup.sh
+
 if is_mac; then
 	subsubheading "MacOS detected"
 	./macos.sh

@@ -39,6 +39,8 @@ OS detection lives in `helpers.sh` (`is_mac`, `is_wsl`, `is_amazonlinux2023`, `i
 - Amazon Linux 2023 / dnf → `dnf-install.sh` (`dependencies/dnfrequirements.txt`)
 - Debian/Ubuntu/ChromeOS / apt → `apt-install.sh` (`dependencies/aptrequirements.txt`)
 
+On Linux with systemd, `tmp-setup.sh` (sourced early) copies `etc/tmpfiles.d/*.conf` into `/etc/tmpfiles.d/` to age out `/tmp`, and when `/tmp` is a `tmp.mount` tmpfs, writes a drop-in raising `nr_inodes` (default `4m`, override with `TMP_NR_INODES`). Unlike dotfiles these are copied as root, not symlinked.
+
 ### `helpers.sh` — the shared library
 
 Sourced (never executed — it guards against direct execution) by every other script. Provides OS detection, `heading`/`subheading` pretty-printing, `clone_or_pull`, and the symlink primitives `symlink_file` / `symlink_all` / `cleanup_broken_symlinks`. Note the deliberate comment in the symlink helpers: targets are **not** `realpath`'d, because resolving an already-correct symlink would make `ln -sfn` self-loop.
