@@ -13,6 +13,11 @@ The scripts will install operating system packages, along with:
 - zsh with [starship](https://starship.rs/) prompt and vendored plugins
 - [mise](https://github.com/jdx/mise) and default languages/tools via mise
   (node, python, ruby, go, terraform, bun, fastfetch, ...)
+- [DuckDB CLI](https://duckdb.org/) via its official installer, into
+  `~/.duckdb/cli/latest` (re-running bootstrap updates it to the latest
+  stable release). The installer script is pinned by SHA-256 in
+  `duckdb-install.sh`; if upstream changes it, bootstrap skips DuckDB until
+  you review the new script and update the pin.
 
 ## Shell startup
 
