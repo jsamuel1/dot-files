@@ -32,22 +32,27 @@ gem list -i neovim >/dev/null 2>&1 || gem install neovim
 npm ls -g neovim --depth=0 >/dev/null 2>&1 || npm install -g neovim
 
 (
-	if ! clone_or_pull https://github.com/neovim/neovim ~/src/neovim; then
-		# don't build if installed nvim is same git hash
-		if which nvim &&
-			nvim -v | grep -q "$(git -C ~/src/neovim rev-parse --short HEAD)"; then
-			exit 0
-		fi
-
-		pushd . >/dev/null || exit
-		cd ~/src/neovim || exit
-		git checkout
-		make distclean
-		make CMAKE_BUILD_TYPE=Release
-		sudo make install
-
-		popd >/dev/null || exit
+	# An installed nvim is left alone: no pull, no build. `./upgrade.sh neovim`
+	# sets NEOVIM_UPGRADE=1 to pull and rebuild on purpose.
+	if command -v nvim >/dev/null && [ "${NEOVIM_UPGRADE:-0}" != "1" ]; then
+		subsubheading "neovim already installed; ./upgrade.sh neovim rebuilds it"
+		exit 0
 	fi
+
+	clone_or_pull https://github.com/neovim/neovim ~/src/neovim
+
+	# don't build if installed nvim is same git hash
+	if command -v nvim >/dev/null &&
+		nvim -v | grep -q "$(git -C ~/src/neovim rev-parse --short HEAD)"; then
+		subsubheading "neovim is already built from the current source"
+		exit 0
+	fi
+
+	cd ~/src/neovim || exit
+	git checkout
+	make distclean
+	make CMAKE_BUILD_TYPE=Release
+	sudo make install
 )
 
 scriptfooter "${BASH_SOURCE:-$_}"

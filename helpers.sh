@@ -184,6 +184,12 @@ function awkxargs {
 	awk "${FILTER}" "${FILENAME}" | xargs "${XARGOPTS[@]}" -- "$@"
 }
 
+# Prints the entries of a dependency list: the first word of each line,
+# skipping blank lines and # comments.
+function list_entries {
+	awk '! /^ *(#|$)/ {print $1}' "$1"
+}
+
 # Prints the given dnf package names that are not installed, one per line.
 # `dnf install` of packages that are already installed still refreshes repo
 # metadata (seconds to minutes), so callers install only what this prints.

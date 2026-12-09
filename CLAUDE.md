@@ -11,6 +11,7 @@ A personal dotfiles repo that bootstraps a development machine (macOS, Amazon Li
 ```sh
 ./bootstrap.sh            # full setup: git pull, install packages, symlink dotfiles
 UPDATE=0 ./bootstrap.sh   # skip the self-update/re-exec; run against the working tree as-is
+./upgrade.sh              # upgrade what bootstrap installed; name components to limit it (--list)
 ./settings.py --dryrun    # preview which dotfile symlinks would change (no writes)
 ./settings.py --no-dryrun # apply symlinks only (what bootstrap.sh calls)
 ./test-shell-startup.sh   # measure zsh startup time across login/interactive/probe modes

@@ -7,7 +7,7 @@ scriptheader "${BASH_SOURCE:-$_}"
 subheading "installing base dnf packages"
 
 # Every step below runs only when its result is missing. This script installs;
-# `sudo dnf upgrade` is what upgrades.
+# `./upgrade.sh system` is what upgrades.
 
 mapfile -t missing < <(dnf_missing dnf-plugins-core 'dnf-command(config-manager)')
 if [ "${#missing[@]}" -gt 0 ]; then

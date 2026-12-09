@@ -98,8 +98,11 @@ source ./tools_install_from_source.sh
 # herdr (AI-agent terminal workspace manager) + workflow plugins
 source ./herdr-install.sh
 
-# DuckDB CLI via the official installer (installs, or updates to latest stable)
-source ./duckdb-install.sh
+# DuckDB CLI via the official installer, when it is not installed yet.
+# `./upgrade.sh duckdb` updates it to the latest stable release.
+if [ ! -x "${HOME}/.duckdb/cli/latest/duckdb" ]; then
+	source ./duckdb-install.sh
+fi
 
 if [[ -x /usr/bin/nvim ]]; then
 	subheading "ensure nvim is our default vim editor"
@@ -107,7 +110,7 @@ if [[ -x /usr/bin/nvim ]]; then
 fi
 
 # Fonts are installed once; their version is not critical, and the clone is
-# several GB. To update them, delete ~/.local/share/fonts/NerdFonts and re-run.
+# several GB. `./upgrade.sh fonts` updates them.
 if ! is_mac && ! is_wsl && [ ! -d "${HOME}/.local/share/fonts/NerdFonts" ]; then
 	heading "installing nerd-fonts"
 	clone_or_pull https://github.com/ryanoasis/nerd-fonts.git ~/src/nerd-fonts/ shallow
@@ -184,8 +187,13 @@ if [ -f "${HOME}/.iterm2_shell_integration.zsh" ]; then
 	curl -sL https://iterm2.com/shell_integration/install_shell_integration.sh | SHELL=zsh bash >/dev/null
 fi
 
-subheading "Installing zsh plugins and theme"
-"${HOME}/.local/bin/update-zsh-plugins.sh"
+# Clone fzf and zsh-completions when either is missing (or an old
+# powerlevel10k clone is still there to remove). `./upgrade.sh zsh` pulls them.
+if [ ! -x "${HOME}/.fzf/bin/fzf" ] || [ ! -d "${HOME}/.local/lib/zsh-completions/.git" ] ||
+	[ -d "${HOME}/.zsh/plugins/powerlevel10k" ]; then
+	subheading "Installing zsh plugins and theme"
+	"${HOME}/.local/bin/update-zsh-plugins.sh"
+fi
 
 # Set zsh as default shell
 if ! is_mac && [[ "$(awk -F: -v u="${USER}" 'u==$1&&$0=$NF' /etc/passwd)" != "$(which zsh)" ]]; then

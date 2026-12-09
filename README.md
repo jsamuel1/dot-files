@@ -14,7 +14,7 @@ The scripts will install operating system packages, along with:
 - [mise](https://github.com/jdx/mise) and default languages/tools via mise
   (node, python, ruby, go, terraform, bun, fastfetch, ...)
 - [DuckDB CLI](https://duckdb.org/) via its official installer, into
-  `~/.duckdb/cli/latest` (re-running bootstrap updates it to the latest
+  `~/.duckdb/cli/latest` (`./upgrade.sh duckdb` updates it to the latest
   stable release). The installer script is pinned by SHA-256 in
   `duckdb-install.sh`; if upstream changes it, bootstrap skips DuckDB until
   you review the new script and update the pin.
@@ -71,6 +71,19 @@ To update and run from local:
 
 ```sh
     ./bootstrap.sh
+```
+
+## Upgrading
+
+`bootstrap.sh` installs what is missing and skips most things that are
+already installed. `upgrade.sh` moves installed things to their latest
+version:
+
+```sh
+    ./upgrade.sh              # every component
+    ./upgrade.sh neovim go    # only the named components
+    ./upgrade.sh --list       # list the components
+    ./upgrade.sh -n           # print what would run, and run nothing
 ```
 
 ## Mac
