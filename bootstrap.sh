@@ -106,11 +106,12 @@ if [[ -x /usr/bin/nvim ]]; then
 	sudo update-alternatives --set vim /usr/bin/nvim
 fi
 
-if ! is_mac && ! is_wsl; then
+# Fonts are installed once; their version is not critical, and the clone is
+# several GB. To update them, delete ~/.local/share/fonts/NerdFonts and re-run.
+if ! is_mac && ! is_wsl && [ ! -d "${HOME}/.local/share/fonts/NerdFonts" ]; then
 	heading "installing nerd-fonts"
-	if ! clone_or_pull https://github.com/ryanoasis/nerd-fonts.git ~/src/nerd-fonts/ shallow; then
-		~/src/nerd-fonts/install.sh
-	fi
+	clone_or_pull https://github.com/ryanoasis/nerd-fonts.git ~/src/nerd-fonts/ shallow
+	~/src/nerd-fonts/install.sh
 fi
 
 if ! is_mac && [[ $SKIPAWSCLI -eq 0 ]]; then

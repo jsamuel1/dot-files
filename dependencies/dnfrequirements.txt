@@ -6,7 +6,6 @@ automake
 bzip2-devel
 clang
 cmake
-curl-minimal
 docker
 eza
 gcc

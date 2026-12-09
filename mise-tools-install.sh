@@ -54,8 +54,23 @@ awkxargs "dependencies/default-npm-packages" "${MISEX[@]}" npm install -g || {
 symlink_file "dependencies/default-go-packages" "$HOME/.default-go-packages"
 
 "${MISEUSE[@]}" go@latest
-subheading "ensure latest go modules"
-awkxargs 1 "dependencies/default-go-packages" "${MISEX[@]}" go install -a
+subheading "ensure go tools are installed"
+# Install only the tools whose binary is missing, and never with -a, which
+# rebuilds the whole dependency tree. A new go version gets them from mise via
+# ~/.default-go-packages; to upgrade one, run `go install <pkg>@latest`.
+gobin="$("${MISEX[@]}" go env GOBIN)"
+[ -n "${gobin}" ] || gobin="$("${MISEX[@]}" go env GOPATH)/bin"
+while read -r gopkg; do
+	goname="${gopkg%@*}"
+	# a trailing /vN is a major-version suffix, not the binary name
+	if [[ "${goname##*/}" =~ ^v[0-9]+$ ]]; then
+		goname="${goname%/*}"
+	fi
+	goname="${goname##*/}"
+	if [ ! -x "${gobin}/${goname}" ]; then
+		"${MISEX[@]}" go install "${gopkg}"
+	fi
+done < <(awk '! /^ *(#|$)/ {print $1}' "dependencies/default-go-packages")
 
 subheading "ensure neovim ruby gem installed"
 

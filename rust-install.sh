@@ -18,10 +18,14 @@ if [ -x "${HOME}/.cargo/bin/rust-analyzer" ]; then
 fi
 
 rustup -q update
-rustup -q component add rust-src
-rustup -q component add rust-analyzer
-rustup -q component add rustfmt
-rustup -q component add clippy
+# add only the components that are missing (one list call instead of four adds)
+rust_components="$(rustup component list --installed)"
+for component in rust-src rust-analyzer rustfmt clippy; do
+	case "${rust_components}" in
+	*"${component}"*) ;;
+	*) rustup -q component add "${component}" ;;
+	esac
+done
 
 # re-source the environment
 source "$HOME/.cargo/env"

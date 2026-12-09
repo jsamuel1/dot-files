@@ -184,6 +184,17 @@ function awkxargs {
 	awk "${FILTER}" "${FILENAME}" | xargs "${XARGOPTS[@]}" -- "$@"
 }
 
+# Prints the given dnf package names that are not installed, one per line.
+# `dnf install` of packages that are already installed still refreshes repo
+# metadata (seconds to minutes), so callers install only what this prints.
+# --whatprovides also accepts virtual names such as `python`.
+function dnf_missing {
+	local pkg
+	for pkg in "$@"; do
+		rpm -q --whatprovides "${pkg}" >/dev/null 2>&1 || echo "${pkg}"
+	done
+}
+
 function symlink_file {
 	shopt | grep extglob >/dev/null && shopt -s extglob
 	shopt | grep globstar >/dev/null && shopt -s globstar
