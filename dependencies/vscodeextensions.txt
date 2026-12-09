@@ -4,10 +4,7 @@ amazonemr.emr-tools
 amazonwebservices-aisolutionsarchitecture.bedrock-vscode-playground
 amazonwebservices.amazon-q-vscode
 amazonwebservices.aws-toolkit-vscode
-amazonwebservices.codewhisperer-for-command-line-companion
 amodio.tsl-problem-matcher
-amzn.awsguruqlinter
-amzn.rusty-amazon-wiki
 andrsdc.base16-themes
 anjali.clipboard-history
 antfu.iconify
@@ -43,14 +40,12 @@ hbrok.markdown-preview-bitbucket
 idered.npm
 inferrinizzard.prettier-sql-vscode
 jakeboone02.cypher-query-language
-kaze.vscode-plugin-contribution-model
 letmaik.git-tree-compare
 lextudio.restructuredtext
 lharri73.dbc
 llvm-vs-code-extensions.vscode-clangd
 lokalise.i18n-ally
 mads-hartmann.bash-ide-vscode
-marklel.vscode-brazil
 matepek.vscode-catch2-test-adapter
 mikestead.dotenv
 mindaro-dev.file-downloader
