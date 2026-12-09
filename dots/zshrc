@@ -265,7 +265,6 @@ else
 fi
 export npm_config_loglevel=error
 export PHOENIX_HOME="$HOME/src/strands-agents/Phoenix"
-export AWS_REGION='us-west-2'
 export APPWEAVER_ARCH_PATHS="$HOME"
 export HOMEBREW_NO_ENV_HINTS=1
 
