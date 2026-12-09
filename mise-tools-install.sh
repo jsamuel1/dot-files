@@ -50,8 +50,6 @@ if [ "${#missing[@]}" -gt 0 ]; then
 	}
 fi
 
-mise_use_missing poetry
-
 subheading "ensure npm modules are installed"
 
 symlink_file "dependencies/default-npm-packages" "$HOME/.default-npm-packages"
