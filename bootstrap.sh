@@ -182,11 +182,6 @@ subheading "Installing Shell integrations"
 
 mise trust "${HOME}/.config/mise/config.toml"
 
-if [ -f "${HOME}/.iterm2_shell_integration.zsh" ]; then
-	subheading "installing iterm2 integrations"
-	curl -sL https://iterm2.com/shell_integration/install_shell_integration.sh | SHELL=zsh bash >/dev/null
-fi
-
 # Clone fzf and zsh-completions when either is missing (or an old
 # powerlevel10k clone is still there to remove). `./upgrade.sh zsh` pulls them.
 if [ ! -x "${HOME}/.fzf/bin/fzf" ] || [ ! -d "${HOME}/.local/lib/zsh-completions/.git" ] ||

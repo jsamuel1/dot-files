@@ -234,9 +234,6 @@ if (( $+commands[mise] )); then
 fi
 _zt "mise activate"
 
-# iTerm2 integration
-zsh_optimize_iterm2
-_zt "iterm2"
 
 (( $+commands[nvim] )) && export EDITOR='nvim'
 
@@ -300,8 +297,6 @@ _zt "bun completions"
 
 source_ifexists ~/.local/lib/devduck_env
 _zt "devduck_env"
-
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh" || true
 
 
 # Profiling/trace summary — keep at the very end so it covers everything above

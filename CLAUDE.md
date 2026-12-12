@@ -36,7 +36,7 @@ shellcheck bootstrap.sh helpers.sh macos.sh   # etc.
 4. Installs tools, then runs `settings.py` to symlink dotfiles, then sets up git config and the zsh shell.
 
 OS detection lives in `helpers.sh` (`is_mac`, `is_wsl`, `is_amazonlinux2023`, `is_like_debian`). The bootstrap branches on these to source the matching installer:
-- macOS → `macos.sh` (Homebrew + `dependencies/Brewfile`, `macdefaults.sh`, iTerm2)
+- macOS → `macos.sh` (Homebrew + `dependencies/Brewfile`, `macdefaults.sh`)
 - Amazon Linux 2023 / dnf → `dnf-install.sh` (`dependencies/dnfrequirements.txt`)
 - Debian/Ubuntu/ChromeOS / apt → `apt-install.sh` (`dependencies/aptrequirements.txt`)
 

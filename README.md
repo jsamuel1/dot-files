@@ -98,8 +98,3 @@ version:
   once to enable it), and downloads the unpublished TabSage release to
   `~/.local/share/chrome-extensions/tabsage`. Load TabSage once via
   chrome://extensions → Developer mode → Load unpacked; re-runs update it.
-
-### Setup iTerm default profile
-
-iTerm2 preferences are loaded automatically from the `iTerm2/` folder in this
-repo (configured by `macos.sh` via `PrefsCustomFolder`).

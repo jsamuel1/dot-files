@@ -30,11 +30,6 @@ fi
 subheading "Installing brew bundle"
 ACCEPT_EULA=y brew bundle --file="dependencies/Brewfile"
 
-if [ ! -f "${HOME}/.iterm2_shell_integration.zsh" ]; then
-	curl -L https://iterm2.com/shell_integration/zsh \
-		-o ~/.iterm2_shell_integration.zsh
-fi
-
 ./macdefaults.sh
 
 # Default shell is set to zsh by bootstrap.sh (dscl, works on Intel and Apple Silicon)
@@ -125,22 +120,6 @@ if [ -d "${CHROME_APP}" ]; then
 		echo "         Re-running bootstrap updates the files; Chrome loads the new version on restart."
 	fi
 fi
-
-subheading "iTerm2 config files"
-
-# Redirect iTerm2 to use the plist in our dot-files project
-if [ -f "${PWD}/iTerm2/com.googlecode.iterm2.plist" ]; then
-	# Specify the preferences directory
-	defaults write com.googlecode.iterm2.plist PrefsCustomFolder -string "${PWD}/iTerm2"
-	# Tell iTerm2 to use the custom preferences in the directory
-	defaults write com.googlecode.iterm2.plist LoadPrefsFromCustomFolder -bool true
-fi
-
-SOURCEPATH="${PWD}/iTerm2"
-TARGETPATH="${HOME}/Library/Application Support/iTerm2"
-symlink_all "${SOURCEPATH}" "${TARGETPATH}" --exclude \*.plist
-
-cleanup_broken_symlinks "${TARGETPATH}"
 
 subheading "LaunchAgents"
 mkdir -p "${HOME}/Library/LaunchAgents"

@@ -91,20 +91,11 @@ zsh_optimize_fastfetch() {
   fi
 }
 
-# Optimize iTerm2 integration
-zsh_optimize_iterm2() {
-  # Only source iTerm2 integration if we're actually in iTerm2
-  if [[ "$TERM_PROGRAM" == "iTerm.app" ]]; then
-    source_ifexists "${HOME}/.iterm2_shell_integration.zsh"
-  fi
-}
-
 # Apply all optimizations
 zsh_apply_all_optimizations() {
   zsh_optimize_completions
   zsh_optimize_fzf
   zsh_optimize_fastfetch
-  zsh_optimize_iterm2
   zsh_compile_all
 }
 
