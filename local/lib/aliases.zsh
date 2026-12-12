@@ -47,7 +47,7 @@ if [[ "$OSTYPE" =~ darwin* ]]; then
         alias emptytrash="( sudo rm -rfv /Volumes/*/.Trashes ) ; ( sudo rm -rfv ~/.Trash ) ; ( sudo rm -rfv /private/var/log/asl/*.asl ) ; ( sqlite3 ~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV* 'delete from LSQuarantineEvent' )"
 
         # Get macOS Software Updates, and update installed Ruby gems, Homebrew, mise tools, and their installed packages
-        alias update='sudo softwareupdate -i -a; sudo gem update --system; sudo gem cleanup; brew update; HOMEBREW_ACCEPT_EULA=Y brew upgrade; brew cleanup; mise up -y; gem update; uv-tool-repair.py; uv tool upgrade --all; uv cache prune || true; mise prune || true; update-zsh-plugins.sh'
+        alias update='sudo softwareupdate -i -a && upgrade'
 
         # List and update bunx cached packages
         alias bunx-list='ls ~/.bun/install/cache/ 2>/dev/null | head -20'
@@ -67,9 +67,9 @@ if ! [[ "$OSTYPE" =~ darwin* ]]; then
 
         # Linux equivalent of the macOS `update` alias
         if (( $+commands[apt-get] )); then
-                alias update='sudo apt-get update && sudo apt-get -y upgrade; mise up -y; uv-tool-repair.py; uv tool upgrade --all || true; mise prune || true; update-zsh-plugins.sh'
+                alias update='upgrade'
         elif (( $+commands[dnf] )); then
-                alias update='sudo dnf -y upgrade; mise up -y; uv-tool-repair.py; uv tool upgrade --all || true; mise prune || true; update-zsh-plugins.sh'
+                alias update='upgrade'
         fi
 fi
 

@@ -13,7 +13,16 @@
 # A component that fails does not stop the others; the script exits non-zero
 # and names the ones that failed.
 
-cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+# Resolve BASH_SOURCE through any symlinks so this works when invoked via a
+# symlinked name (e.g. ~/.local/bin/upgrade -> local/bin/upgrade -> ../../upgrade.sh).
+_src="${BASH_SOURCE[0]}"
+while [ -L "${_src}" ]; do
+	_dir=$(cd -P "$(dirname "${_src}")" && pwd)
+	_src=$(readlink "${_src}")
+	[[ "${_src}" != /* ]] && _src="${_dir}/${_src}"
+done
+cd "$(dirname "${_src}")" || exit 1
+unset _src _dir
 
 # shellcheck source=./helpers.sh
 source ./helpers.sh
@@ -27,7 +36,7 @@ describe() {
 	case "$1" in
 	system) echo "OS packages (brew on macOS, else dnf or apt)" ;;
 	mise) echo "mise-managed runtimes and tools (mise up), then prune old versions" ;;
-	python) echo "pip, dependencies/default-python-packages, uv tools (repair, then upgrade)" ;;
+	python) echo "pip, dependencies/default-python-packages, uv tools (repair, python upgrade, tool upgrade, cache prune)" ;;
 	npm) echo "dependencies/default-npm-packages" ;;
 	go) echo "dependencies/default-go-packages" ;;
 	gems) echo "dependencies/default-gems" ;;
@@ -63,7 +72,13 @@ upgrade_python() {
 	if command -v uv >/dev/null; then
 		# Rebuild tools whose Python was removed; `uv tool upgrade` cannot.
 		./local/bin/uv-tool-repair.py || return 1
+		# Pull installed Pythons up to their latest patch and migrate tool
+		# environments to them. This is the canonical way to keep uv tools
+		# healthy across Python releases; it's what should have been run
+		# instead of `uv python uninstall <patch>`.
+		uv python upgrade || true
 		uv tool upgrade --all
+		uv cache prune || true
 	fi
 }
 
