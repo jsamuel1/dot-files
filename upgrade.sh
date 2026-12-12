@@ -27,7 +27,7 @@ describe() {
 	case "$1" in
 	system) echo "OS packages (brew on macOS, else dnf or apt)" ;;
 	mise) echo "mise-managed runtimes and tools (mise up), then prune old versions" ;;
-	python) echo "pip, dependencies/default-python-packages, uv tools" ;;
+	python) echo "pip, dependencies/default-python-packages, uv tools (repair, then upgrade)" ;;
 	npm) echo "dependencies/default-npm-packages" ;;
 	go) echo "dependencies/default-go-packages" ;;
 	gems) echo "dependencies/default-gems" ;;
@@ -61,6 +61,8 @@ upgrade_python() {
 	"${MISEX[@]}" python3 -m pip install --upgrade pip || return 1
 	"${MISEX[@]}" python3 -m pip install --upgrade -r dependencies/default-python-packages || return 1
 	if command -v uv >/dev/null; then
+		# Rebuild tools whose Python was removed; `uv tool upgrade` cannot.
+		./local/bin/uv-tool-repair.py || return 1
 		uv tool upgrade --all
 	fi
 }
