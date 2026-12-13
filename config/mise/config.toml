@@ -1,10 +1,10 @@
 [tools]
-node = "lts"
+node = { version = "lts", postinstall = '"$MISE_TOOL_INSTALL_PATH/bin/npm" install -g npm@latest' }
 bun = "latest"
 fastfetch = "latest"
 starship = "latest"
-python = "latest"
-ruby = "latest"
+python = { version = "latest", postinstall = '"$MISE_TOOL_INSTALL_PATH/bin/python3" -m pip install --upgrade -r "$HOME/.config/mise/default-python-packages" || echo "mise: default python packages failed; run: upgrade python" >&2' }
+ruby = { version = "latest", postinstall = 'grep -v -e "^ *#" -e "^ *$" "$HOME/.config/mise/default-gems" | xargs "$MISE_TOOL_INSTALL_PATH/bin/gem" install || echo "mise: default gems failed; run: upgrade gems" >&2' }
 pdm = "latest"
 pnpm = "latest"
 go = "latest"
@@ -15,6 +15,15 @@ usage = "latest"
 uv = "latest"
 direnv = "latest"
 aws-cli = { version = "latest", symlink_bins = "true" }
+
+# CLIs that used to come from ~/.default-npm-packages / ~/.default-go-packages.
+# As mise tools they survive node/go upgrades and `mise up` upgrades them.
+"npm:aws-cdk" = "latest"
+"npm:bash-language-server" = "latest"
+"npm:neovim" = "latest"
+"npm:prettier" = "latest"
+"go:github.com/jesseduffield/lazygit" = "latest"
+"go:github.com/magefile/mage" = "latest"
 
 [env]
 npm_config_update_notifier = "false"

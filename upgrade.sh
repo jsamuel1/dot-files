@@ -30,15 +30,13 @@ source ./helpers.sh
 MISEX=(mise x --)
 
 # Component names, in the order "all" runs them.
-COMPONENTS=(system mise python npm go gems rust neovim fonts duckdb zsh)
+COMPONENTS=(system mise python gems rust neovim fonts duckdb zsh)
 
 describe() {
 	case "$1" in
 	system) echo "OS packages (brew on macOS, else dnf or apt)" ;;
-	mise) echo "mise-managed runtimes and tools (mise up), then prune old versions" ;;
+	mise) echo "mise runtimes and tools, incl. npm:/go: CLIs (mise up), npm itself, then prune" ;;
 	python) echo "pip, dependencies/default-python-packages, uv tools (repair, python upgrade, tool upgrade, cache prune)" ;;
-	npm) echo "dependencies/default-npm-packages" ;;
-	go) echo "dependencies/default-go-packages" ;;
 	gems) echo "dependencies/default-gems" ;;
 	rust) echo "rustup toolchains, dependencies/cargorequirements.txt" ;;
 	neovim) echo "pull ~/src/neovim and rebuild when the source changed (Linux)" ;;
@@ -63,6 +61,8 @@ upgrade_system() {
 
 upgrade_mise() {
 	mise up -y || return 1
+	# node's postinstall hook only updates npm on a fresh node install
+	"${MISEX[@]}" npm install -g npm@latest || true
 	mise prune -y || true
 }
 
@@ -80,15 +80,6 @@ upgrade_python() {
 		uv tool upgrade --all
 		uv cache prune || true
 	fi
-}
-
-upgrade_npm() {
-	awkxargs dependencies/default-npm-packages "${MISEX[@]}" npm install -g
-}
-
-upgrade_go() {
-	# the list pins each tool at @latest, so a plain install upgrades it
-	awkxargs 1 dependencies/default-go-packages "${MISEX[@]}" go install
 }
 
 upgrade_gems() {

@@ -58,7 +58,7 @@ To add a new dotfile, place it in the directory matching its `$HOME` destination
 
 ### Tool installation via mise
 
-`mise-tools-install.sh` installs language runtimes and tools through [mise](https://mise.jdx.dev/) (config symlinked from `config/mise/config.toml`). Per-language default packages are declared in `dependencies/` and symlinked to the dotfiles mise expects (`~/.default-npm-packages`, `~/.default-gems`, `~/.default-go-packages`, `~/.default-python-packages`) so mise reinstalls them on every runtime upgrade. `rust-install.sh` runs after, since Rust tooling depends on node/ruby being present.
+`mise-tools-install.sh` installs language runtimes and tools through [mise](https://mise.jdx.dev/) (config symlinked from `config/mise/config.toml`). npm and Go CLIs are mise tools (`"npm:prettier"`, `"go:github.com/..."`) in `config.toml`, so `mise up` upgrades them. Libraries every Python/Ruby version needs stay in `dependencies/default-python-packages` and `dependencies/default-gems`; `config/mise/` links to them and the `python`/`ruby` `postinstall` hooks in `config.toml` install them into each new version. Do not recreate `~/.default-*-packages` / `~/.default-gems`: mise deprecated them (warns from 2026.11, stops reading them in 2027.11). `rust-install.sh` runs after, since Rust tooling depends on node/ruby being present.
 
 ### Dependency manifests (`dependencies/`)
 

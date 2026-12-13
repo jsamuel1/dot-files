@@ -81,7 +81,7 @@ version:
 
 ```sh
     ./upgrade.sh              # every component
-    ./upgrade.sh neovim go    # only the named components
+    ./upgrade.sh neovim gems  # only the named components
     ./upgrade.sh --list       # list the components
     ./upgrade.sh -n           # print what would run, and run nothing
 ```

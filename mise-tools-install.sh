@@ -20,15 +20,26 @@ mise_use_missing() {
 	done
 }
 
-# first ensure config.toml is in place
+# first ensure config.toml and the package lists its postinstall hooks read
+# (python, ruby) are in place
 symlink_file "config/mise/config.toml" "${HOME}/.config/mise/config.toml"
+symlink_file "config/mise/default-python-packages" "${HOME}/.config/mise/default-python-packages"
+symlink_file "config/mise/default-gems" "${HOME}/.config/mise/default-gems"
+
+# mise stops reading ~/.default-{python,npm,go}-packages and ~/.default-gems in
+# 2027.11 and warns about them until then. Remove the links earlier versions of
+# this repo made; their packages are now postinstall hooks or npm:/go: tools.
+for old in .default-python-packages .default-npm-packages .default-go-packages .default-gems; do
+	if [ -L "${HOME}/${old}" ] && [[ "$(readlink "${HOME}/${old}")" == "${PWD}/"* ]]; then
+		rm -f "${HOME}/${old}"
+	fi
+done
 mise -q -y trust 1>/dev/null 2>&1
 mise -y install
 command -v mise >/dev/null && eval "$(mise activate bash)"
 command -v mise >/dev/null && eval "$(mise hook-env)"
 
 subheading "installing latest python for user"
-symlink_file "dependencies/default-python-packages" "$HOME/.default-python-packages"
 mise_use_missing python
 
 # pip compares names case-insensitively, with - _ and . equivalent
@@ -50,60 +61,9 @@ if [ "${#missing[@]}" -gt 0 ]; then
 	}
 fi
 
-subheading "ensure npm modules are installed"
-
-symlink_file "dependencies/default-npm-packages" "$HOME/.default-npm-packages"
-
-mise_use_missing node@lts
-
-# pnpm is the preferred node package manager. mise installs it as its own
-# tool (config/mise/config.toml); node 25+ no longer ships corepack.
-
-npm_root="$("${MISEX[@]}" npm root -g)"
-missing=()
-while read -r pkg; do
-	# strip a trailing @version, keeping the leading @ of a scoped name
-	case "${pkg}" in
-	@*@*) name="${pkg%@*}" ;;
-	@*) name="${pkg}" ;;
-	*) name="${pkg%@*}" ;;
-	esac
-	[ -d "${npm_root}/${name}" ] || missing+=("${pkg}")
-done < <(list_entries "dependencies/default-npm-packages")
-if [ "${#missing[@]}" -gt 0 ]; then
-	# one bad package (unpublished/renamed) aborts the whole npm invocation,
-	# so fall back to per-package installs (skips just the bad one)
-	"${MISEX[@]}" npm install -g "${missing[@]}" || {
-		echo "WARNING: bulk npm install failed; retrying per package"
-		for pkg in "${missing[@]}"; do
-			"${MISEX[@]}" npm install -g "${pkg}"
-		done
-	}
-fi
-
-# symlink default go packages to ~/.default-go-package.
-# Mise will use this to install them on new version of go
-# see: https://mise.jdx.dev/lang/go.html#default-packages
-symlink_file "dependencies/default-go-packages" "$HOME/.default-go-packages"
-
-mise_use_missing go@latest
-subheading "ensure go tools are installed"
-# Install only the tools whose binary is missing, and never with -a, which
-# rebuilds the whole dependency tree. A new go version gets them from mise via
-# ~/.default-go-packages; `./upgrade.sh go` upgrades them.
-gobin="$("${MISEX[@]}" go env GOBIN)"
-[ -n "${gobin}" ] || gobin="$("${MISEX[@]}" go env GOPATH)/bin"
-while read -r gopkg; do
-	goname="${gopkg%@*}"
-	# a trailing /vN is a major-version suffix, not the binary name
-	if [[ "${goname##*/}" =~ ^v[0-9]+$ ]]; then
-		goname="${goname%/*}"
-	fi
-	goname="${goname##*/}"
-	if [ ! -x "${gobin}/${goname}" ]; then
-		"${MISEX[@]}" go install "${gopkg}"
-	fi
-done < <(awk '! /^ *(#|$)/ {print $1}' "dependencies/default-go-packages")
+# npm and go CLIs (aws-cdk, prettier, lazygit, ...) are npm:/go: tools in
+# config/mise/config.toml, installed by `mise -y install` above.
+mise_use_missing node@lts go@latest
 
 subheading "ensure neovim ruby gem installed"
 
@@ -112,9 +72,7 @@ subheading "ensure neovim ruby gem installed"
 [ -d /usr/local/opt/sqlite ] || sudo mkdir -p /usr/local/opt/sqlite
 [ -d /usr/local/opt/zlib/lib ] || sudo mkdir -p /usr/local/opt/zlib/lib
 
-# install latest stable version and use globbaly
-symlink_file "dependencies/default-gems" "$HOME/.default-gems"
-
+# install latest stable version and use globally
 mise_use_missing ruby@latest
 gems_installed="$("${MISEX[@]}" gem list --no-versions 2>/dev/null)"
 missing=()
