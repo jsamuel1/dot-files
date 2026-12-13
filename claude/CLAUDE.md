@@ -1,5 +1,3 @@
-- The git repo is in a subfolder @src/OtterApp/
-
 ## Working pattern
 
 - **Never block on a decision when there is other work to do.** When you hit a choice that needs my input, ask it asynchronously (surface the question) and keep implementing other items in parallel — do not stop and wait. Batch questions as they arise; I will answer while you continue. Only hard-block if every remaining task depends on the unanswered decision.
