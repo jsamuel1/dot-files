@@ -14,6 +14,12 @@ TERM=${TERM:-dumb} # ensure tput does sensible values if non-interactive
 bold="$(tput bold)"
 normal="$(tput sgr0)"
 
+# Homebrew 7 made "ask mode" the default: install/upgrade/reinstall stop at a
+# [y/n] prompt whenever the plan includes dependencies or unnamed packages.
+# These scripts must run unattended, so opt out. Ignored by older brew and on
+# Linux.
+export HOMEBREW_NO_ASK=1
+
 # Debian/Ubuntu package fd as fdfind — provide fd for the symlink helpers below
 if ! command -v fd >/dev/null && command -v fdfind >/dev/null; then
 	function fd {
