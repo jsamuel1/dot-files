@@ -1,0 +1,6 @@
+# zlogout - runs when a login zsh exits, before /etc/zlogout.
+# Some distros (Amazon Linux 2023) ship an /etc/zlogout that runs `clear`,
+# which writes escape codes to stdout. Skip the global file when stdin and
+# stdout aren't both terminals (env-probe shells from IDEs and agents that
+# read the output of `zsh -lic`), so their output stays clean.
+[[ -t 0 && -t 1 ]] || setopt NO_GLOBAL_RCS

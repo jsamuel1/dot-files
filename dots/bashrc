@@ -10,6 +10,14 @@ if [[ -d "$HOME/.local/share/mise/shims" ]]; then
 	export PATH="$HOME/.local/share/mise/shims:$PATH"
 fi
 
+# Linux: Linuxbrew and the git-installed fzf, appended as ~/.zshenv does
+# (macOS gets Homebrew from /opt/homebrew below and fzf from Homebrew).
+if [[ "$OSTYPE" == linux* ]]; then
+	append_path /home/linuxbrew/.linuxbrew/bin
+	append_path /home/linuxbrew/.linuxbrew/sbin
+	append_path "$HOME/.fzf/bin"
+fi
+
 # If not running interactively, don't do anything
 case $- in
 *i*) ;;
