@@ -38,7 +38,13 @@ install_herdr_binary() {
 	fi
 	mkdir -p "${HOME}/.local/bin"
 	subheading "downloading herdr (${arch}) from ${url}"
-	curl -fSL "${url}" -o "${HOME}/.local/bin/herdr" && chmod +x "${HOME}/.local/bin/herdr"
+	curl -fSL "${url}" -o "${HOME}/.local/bin/herdr" && chmod +x "${HOME}/.local/bin/herdr" || return 1
+	# On a first bootstrap ~/.local/bin is not on PATH yet (the shell files
+	# that add it are linked later), so add it for the plugin step below.
+	case ":${PATH}:" in
+	*":${HOME}/.local/bin:"*) ;;
+	*) PATH="${HOME}/.local/bin:${PATH}" ;;
+	esac
 }
 
 # 1) Ensure the herdr binary is available.
