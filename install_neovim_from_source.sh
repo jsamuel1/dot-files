@@ -51,8 +51,19 @@ npm ls -g neovim --depth=0 >/dev/null 2>&1 || npm install -g neovim
 	cd ~/src/neovim || exit
 	git checkout
 	make distclean
-	make CMAKE_BUILD_TYPE=Release
-	sudo make install
+	# The bundled libghostty-vt dependency is built with zig, which distro
+	# repos don't ship. Use the version neovim declares, via mise.
+	zig_version="$(sed -n 's/.*minimum_zig_version *= *"\([^"]*\)".*/\1/p' build.zig.zon 2>/dev/null)"
+	if [ -n "${zig_version}" ] && ! command -v zig >/dev/null; then
+		build=(mise x "zig@${zig_version}" -- make CMAKE_BUILD_TYPE=Release)
+	else
+		build=(make CMAKE_BUILD_TYPE=Release)
+	fi
+	# Install only a successful build, and with `cmake --install` rather than
+	# `sudo make install`: the make target re-runs the build as root, which
+	# leaves root-owned files in the tree (and after a failed build, a Debug
+	# build).
+	"${build[@]}" && sudo cmake --install build
 )
 
 scriptfooter "${BASH_SOURCE:-$_}"
