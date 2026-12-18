@@ -113,7 +113,7 @@ Where a tool's files live depends on which machines need them:
 | Scope | Repo location | How it reaches `~/.local/lib` |
 |---|---|---|
 | Every machine (pnpm, cargo, bun, ...) | `dot-files/local/lib/` | `settings.py` links `local/**` automatically |
-| Workplace (employer or client tools) | a separate workplace repo, e.g. `~/src/dot-files-<workplace>/local/lib/` | that repo's own link script |
+| Workplace (employer or client tools) | a separate workplace repo, e.g. `~/src/dot-files-<workplace>/local/lib/` | that repo's own link script; `bootstrap.sh` also links its `*.env.sh` files early and loads them before installing packages |
 | One box only | a real file in `~/.local/lib/`, not in any repo | already there |
 
 This repo holds only general files (`aliases.zsh`, `completions.zsh`,

@@ -84,6 +84,20 @@ elif command -v apt >/dev/null; then
 	DNF=0
 fi
 
+# Workplace repos checked out next to this one (../dot-files-<workplace>) can
+# hold env that the installs below need, such as a module proxy setting for
+# a network that blocks the default one. Link their local/lib/*.env.sh into
+# ~/.local/lib now and load them, before any package or mise install. Each
+# workplace repo's own link script still links the rest of its files later.
+subheading "loading workplace env before installs"
+for workplace_env in "${PWD%/*}"/dot-files-*/local/lib/*.env.sh; do
+	[ -r "${workplace_env}" ] || continue
+	symlink_file "${workplace_env}" "${HOME}/.local/lib/${workplace_env##*/}"
+done
+unset workplace_env
+# shellcheck source=./dots/shellenv
+. ./dots/shellenv
+
 # Install base apt packages
 [[ $APT -ne 0 ]] && source ./apt-install.sh
 [[ $DNF -ne 0 ]] && source ./dnf-install.sh
