@@ -59,6 +59,18 @@ if [ -n "$(dnf_missing 1password-cli)" ]; then
 	sudo dnf -y install 1password-cli
 fi
 
+# AWS Session Manager plugin, used by `aws ssm start-session` (and `axe`).
+# AWS publishes it as a standalone RPM rather than a repo.
+if [ -n "$(dnf_missing session-manager-plugin)" ]; then
+	subheading "installing session-manager-plugin"
+	case "$(uname -m)" in
+	aarch64) ssm_arch=linux_arm64 ;;
+	*) ssm_arch=linux_64bit ;;
+	esac
+	sudo dnf -y install "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/${ssm_arch}/session-manager-plugin.rpm"
+	unset ssm_arch
+fi
+
 # Full curl, not curl-minimal (the default on Amazon Linux 2023). The two
 # conflict, so a plain install is skipped; --allowerasing swaps them.
 # curl-minimal also provides the name `curl`, so test for the package itself.
