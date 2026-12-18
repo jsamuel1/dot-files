@@ -19,6 +19,7 @@ libedit-devel
 libffi
 libffi-devel
 libtool
+libxml2-devel
 libyaml
 libyaml-devel
 make

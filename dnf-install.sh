@@ -47,6 +47,18 @@ if ! is_wsl; then
 	fi
 fi
 
+# 1Password CLI (`op`), from 1Password's own signed repo; macOS gets it from
+# the Brewfile.
+if [ ! -f /etc/yum.repos.d/1password.repo ]; then
+	subheading "adding 1password repo"
+	sudo rpm --import https://downloads.1password.com/linux/keys/1password.asc
+	sudo sh -c 'echo -e "[1password]\nname=1Password Stable Channel\nbaseurl=https://downloads.1password.com/linux/rpm/stable/\$basearch\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=https://downloads.1password.com/linux/keys/1password.asc" > /etc/yum.repos.d/1password.repo'
+fi
+if [ -n "$(dnf_missing 1password-cli)" ]; then
+	subheading "installing 1password-cli"
+	sudo dnf -y install 1password-cli
+fi
+
 # Full curl, not curl-minimal (the default on Amazon Linux 2023). The two
 # conflict, so a plain install is skipped; --allowerasing swaps them.
 # curl-minimal also provides the name `curl`, so test for the package itself.
