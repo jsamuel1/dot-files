@@ -106,7 +106,8 @@ upgrade_fonts() {
 		return 0
 	fi
 	clone_or_pull https://github.com/ryanoasis/nerd-fonts.git ~/src/nerd-fonts/ shallow
-	~/src/nerd-fonts/install.sh
+	# the installer takes a subcommand; with none it prints usage and installs nothing
+	~/src/nerd-fonts/install.sh install all
 }
 
 upgrade_duckdb() {

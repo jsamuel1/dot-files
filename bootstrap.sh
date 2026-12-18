@@ -128,7 +128,8 @@ fi
 if ! is_mac && ! is_wsl && [ ! -d "${HOME}/.local/share/fonts/NerdFonts" ]; then
 	heading "installing nerd-fonts"
 	clone_or_pull https://github.com/ryanoasis/nerd-fonts.git ~/src/nerd-fonts/ shallow
-	~/src/nerd-fonts/install.sh
+	# the installer takes a subcommand; with none it prints usage and installs nothing
+	~/src/nerd-fonts/install.sh install all
 fi
 
 if ! is_mac && [[ $SKIPAWSCLI -eq 0 ]]; then
