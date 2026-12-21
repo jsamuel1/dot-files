@@ -83,6 +83,6 @@ if [ "${#missing[@]}" -gt 0 ]; then
 	"${MISEX[@]}" gem install "${missing[@]}"
 fi
 
-mise_use_missing terraform@latest tree-sitter@latest pre-commit@latest
+mise_use_missing tree-sitter@latest pre-commit@latest
 
 scriptfooter "${BASH_SOURCE:-$_}"
