@@ -19,6 +19,30 @@ toolbox clean --max-days 1
 # aim keeps every capability-package snapshot forever (no gc command)
 /usr/bin/python3 "$HOME/.local/bin/prune-aim-snapshots.py"
 
+# zsh leaves a completion dump (~/.zcompdump-<ver>[.zwc]) and a cache dir
+# (~/.zsh/cache/<ver>) per version; nothing removes old ones after a brew
+# zsh upgrade. Keep only the current version's (runs after upgrade above,
+# so "current" is already the post-upgrade zsh).
+zv="$(zsh -c 'printf %s "$ZSH_VERSION"' 2>/dev/null)"
+if [ -n "$zv" ]; then
+  for f in "$HOME"/.zcompdump*; do
+    [ -e "$f" ] || continue
+    case "${f##*/}" in
+      ".zcompdump-$zv" | ".zcompdump-$zv.zwc") ;;
+      *) echo "removing stale $f"; rm -f "$f" ;;
+    esac
+  done
+  for d in "$HOME"/.zsh/cache/*/; do
+    [ -d "$d" ] || continue
+    dn="$(basename "$d")"
+    case "$dn" in
+      "$zv") ;;
+      # only remove version-shaped dirs; leave e.g. cache/completions alone
+      [0-9]*) echo "removing stale $d"; rm -rf "$d" ;;
+    esac
+  done
+fi
+
 # APFS transparent compression of source trees (skips already-compressed files;
 # -s 5 = only keep compression when it saves >=5%). Last, to catch upgrade output.
 afsctool -c -J4 -T LZFSE -s 5 "$HOME/src"
