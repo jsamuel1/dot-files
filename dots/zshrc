@@ -8,9 +8,26 @@ if [[ ! -t 0 && ! -t 1 ]]; then
   return 0
 fi
 
+# fpath must never be exported: a child zsh started with FPATH in its
+# environment uses it verbatim and never adds its own version-pinned
+# default function dir. After a brew zsh upgrade that inherited dir is
+# gone and every completion fails with
+# "(eval):1: _rmdir: function definition file not found".
+typeset +x FPATH
+# Heal an fpath inherited from a stale environment: if the standard
+# functions (compinit lives with them) aren't reachable, re-add the
+# running zsh's own default dirs.
+() {
+  local d
+  for d in $fpath; do
+    [[ -e $d/compinit ]] && return 0
+  done
+  fpath+=( ${(f)"$(env -u FPATH zsh -fc 'print -l $fpath' 2>/dev/null)"} )
+}
+
 # Deno completions
 if [[ ":$FPATH:" != *":$HOME/.zsh/completions:"* ]]; then
-  export FPATH="$HOME/.zsh/completions:$FPATH"
+  FPATH="$HOME/.zsh/completions:$FPATH"
 fi
 
 # when profiling, uncomment this line
