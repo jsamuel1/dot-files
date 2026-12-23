@@ -8,6 +8,7 @@ export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$HOME/.local/share/mise/shims:
 LOG="$HOME/.local/share/weekly-disk-maintain.log"
 exec >>"$LOG" 2>&1
 echo "=== $(date) ==="
+df -h /System/Volumes/Data | tail -1
 
 # Upgrade everything bootstrap.sh installed: brew, mise, python/uv tools
 # (incl. `uv tool upgrade --all` + `uv cache prune`), gems, rust, duckdb, zsh.
@@ -47,4 +48,5 @@ fi
 # -s 5 = only keep compression when it saves >=5%). Last, to catch upgrade output.
 afsctool -c -J4 -T LZFSE -s 5 "$HOME/src"
 
+df -h /System/Volumes/Data | tail -1
 echo "=== done $(date) ==="
