@@ -15,6 +15,3 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOM
 # Interactive sh/ash shells that aren't login shells read $ENV, not this file.
 # Point it at ~/.shellenv so they get the same PATH.
 export ENV="$HOME/.shellenv"
-
-# Added by AIM CLI
-export PATH="$HOME/.aim/mcp-servers:$PATH"

@@ -333,7 +333,3 @@ fi
 for script in "$HOME"/.local/lib/*.zsh-last(N); do
   . "$script"
 done
-
-
-# Added by AIM CLI
-export PATH="$HOME/.aim/mcp-servers:$PATH"
